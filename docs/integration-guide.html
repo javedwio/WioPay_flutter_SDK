@@ -1,0 +1,467 @@
+<title>Wio Pay Flutter Integration</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page — sticky step rail on the left, one reading column, code panels inline. */
+:root {
+  --blue: #5500F8;        /* Wio Pay primary (logo purple) */
+  --blue-deep: #3F00BA;
+  --blue-wash: #F2ECFF;
+  --logo: #5500F8;
+  --green: #0E9F6E;
+  --amber: #B45309;
+  --amber-wash: #FFF7E6;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #64748B;
+  --line: #E2E8F0;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --code-bg: #150E33;
+  --code-ink: #E2E8F0;
+  --code-dim: #8DA2C0;
+  --code-key: #7CC4FF;
+  --code-str: #9BE3B4;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --blue: #A788FF; --blue-deep: #C6B2FF; --blue-wash: #1E1442; --logo: #B79CFF;
+    --green: #34D399; --amber: #FBBF24; --amber-wash: #2A2110;
+    --ink: #E6EDF6; --ink-2: #C3CFDD; --ink-3: #8C9BB0; --line: #243246;
+    --bg: #0B1420; --surface: #111C2B;
+    --code-bg: #07101C; --code-ink: #E2E8F0; --code-dim: #7D8FA9; --code-key: #7CC4FF; --code-str: #9BE3B4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --blue: #A788FF; --blue-deep: #C6B2FF; --blue-wash: #1E1442; --logo: #B79CFF;
+  --green: #34D399; --amber: #FBBF24; --amber-wash: #2A2110;
+  --ink: #E6EDF6; --ink-2: #C3CFDD; --ink-3: #8C9BB0; --line: #243246;
+  --bg: #0B1420; --surface: #111C2B;
+  --code-bg: #07101C; --code-ink: #E2E8F0; --code-dim: #7D8FA9; --code-key: #7CC4FF; --code-str: #9BE3B4;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
+
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 1180px; margin: 0 auto; padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.brand { color: var(--logo); }
+.brand-logo { display: block; height: 30px; width: auto; }
+.crumb { color: var(--ink-3); font-size: 13px; }
+.badge { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-wash); padding: 3px 10px; border-radius: 999px; }
+
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; padding-block: 32px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; }
+.rail h4 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail a { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; color: var(--ink-2); text-decoration: none; font-size: 14px; }
+.rail a:hover, .rail a:focus-visible { background: var(--blue-wash); color: var(--blue-deep); outline: none; }
+.rail .n { font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: 12px; min-width: 14px; }
+
+main { min-width: 0; max-width: 760px; }
+h1 { font-size: 34px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; }
+.lede { font-size: 17px; color: var(--ink-2); margin: 0 0 28px; max-width: 62ch; }
+h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; display: flex; align-items: center; gap: 12px; }
+h3 { font-size: 16px; margin: 22px 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; color: var(--ink-2); }
+section { padding-top: 40px; scroll-margin-top: 16px; }
+section + section { border-top: 1px solid var(--line); margin-top: 40px; }
+.step-no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--blue-wash); color: var(--blue-deep); padding: 1px 6px; border-radius: 5px; }
+a { color: var(--blue); }
+
+/* Flow */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 8px; }
+.flow-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.flow-item .who { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); font-weight: 600; }
+.flow-item .what { font-weight: 600; margin-top: 4px; line-height: 1.35; }
+.flow-item .how { font-size: 13px; color: var(--ink-3); margin-top: 4px; line-height: 1.45; }
+
+/* Code panels */
+.code { margin: 14px 0 18px; border-radius: 12px; overflow: hidden; background: var(--code-bg); border: 1px solid var(--line); }
+.code-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 16px; font-size: 12px; color: var(--code-dim); border-bottom: 1px solid rgba(255,255,255,0.06); font-family: var(--font-mono); }
+.copy { font: 600 12px var(--font-body); color: var(--code-ink); background: rgba(255,255,255,0.08); border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.copy:hover, .copy:focus-visible { background: rgba(255,255,255,0.16); outline: none; }
+pre { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--code-ink); tab-size: 2; }
+pre .c { color: var(--code-dim); }
+pre .k { color: var(--code-key); }
+pre .s { color: var(--code-str); }
+
+/* Callouts & tables */
+.note { display: flex; gap: 12px; padding: 12px 16px; border-radius: 10px; background: var(--blue-wash); color: var(--ink-2); margin: 14px 0; font-size: 14px; }
+.note.warn { background: var(--amber-wash); }
+.note b { color: var(--ink); }
+.note-icon { flex: none; font-weight: 700; color: var(--blue); }
+.note.warn .note-icon { color: var(--amber); }
+.table-wrap { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.pill.bad { color: #DC2626; background: color-mix(in srgb, #DC2626 12%, transparent); }
+.pill.mid { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.pill.neutral { color: var(--ink-3); background: color-mix(in srgb, var(--ink-3) 14%, transparent); }
+.checklist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.checklist li { display: flex; gap: 10px; color: var(--ink-2); }
+.checklist li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 4px; border: 2px solid var(--blue); border-radius: 4px; }
+ul.plain { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); }
+ul.plain li { margin-bottom: 4px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .rail { position: static; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .rail ol { flex-direction: row; flex-wrap: wrap; }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h1 { font-size: 28px; }
+}
+@media (max-width: 460px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .badge { margin-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><svg class="brand-logo" viewBox="232 168 666 168" role="img" aria-label="Wio Pay"><g fill="currentColor"><rect x="426.06" y="195.63" width="20.8" height="101.35"/><path fill-rule="evenodd" d="M239.77,176.95l15.72,99.88c2.06,13.11,13.31,22.770,26.51,22.77s24.44-9.65,26.5-22.76l10.690-67.73c.44-2.82,2.85-4.9,5.7-4.9s5.26,2.07,5.7,4.9l10.69,67.72c2.07,13.13,13.32,22.8,26.52,22.8s24.43-9.64,26.51-22.74l11.8-73.98c.64-4.04,4.11-7.01,8.17-7.01h11.8v-21.21h-11.8c-14.41,0-26.69,10.53-28.98,24.86l-11.8,73.98c-.46,2.82-2.87,4.9-5.71,4.9s-5.27-2.08-5.71-4.91l-10.69-67.72c-2.07-13.11-13.31-22.77-26.51-22.77s-24.44,9.66-26.51,22.77l-10.69,67.73c-.44,2.82-2.85,4.9-5.7,4.9s-5.26-2.07-5.7-4.9l-15.17-96.57h-21.34Z"/><path d="M511.01,299.62c-15.29,0-27.750-5.76-36.04-16.61-7.03-9.21-10.76-21.76-10.76-36.250s3.71-27.01,10.76-36.25c8.29-10.88,20.78-16.61,36.04-16.61s27.75,5.76,36.04,16.61c7.03,9.21,10.76,21.76,10.76,36.25s-3.71,27.01-10.76,36.25c-8.29,10.880-20.78,16.61-36.04,16.61h0ZM511.01,212.26c-9.39,0-16.55,3.76-21.22,9.9-4.47,5.84-6.83,14.36-6.83,24.62s2.36,18.75,6.83,24.62c4.69,6.12,11.83,9.9,21.22,9.9s16.52-3.76,21.22-9.9c4.47-5.84,6.83-14.36,6.83-24.62s-2.36-18.75-6.83-24.62c-4.69-6.15-11.83-9.9-21.22-9.9h0Z"/><path d="M607.81,176.38h39.85c8.890,0,16.17.95,21.84,2.83,5.67,1.89,10.14,4.48,13.42,7.75,3.28,3.28,5.56,7.03,6.84,11.25,1.28,4.23,1.92,8.73,1.92,13.51s-.67,9.78-2,14.34-3.64,8.56-6.92,12c-3.28,3.45-7.78,6.17-13.51,8.17s-12.92,3-21.59,3h-24.68v46.19h-15.17v-119.05h0ZM647.5,236.24c7.78,0,13.76-.97,17.92-2.92,4.17-1.94,7.03-4.72,8.59-8.34,1.56-3.61,2.33-7.86,2.33-12.75s-.83-9.36-2.5-12.76c-1.67-3.39-4.61-5.92-8.84-7.59-4.23-1.67-10.12-2.5-17.670-2.5h-24.34v46.85h24.51Z"/><path d="M773.72,295.43h-14.01v-11.84c-3.11,3.78-7.06,7.03-11.84,9.75s-10.73,4.08-17.84,4.08c-8.67,0-15.76-2.14-21.26-6.42s-8.25-10.75-8.25-19.42c0-5.89,1.25-10.67,3.75-14.34s5.84-6.56,10-8.67c4.17-2.11,8.89-3.61,14.17-4.5,5.28-.89,10.64-1.44,16.09-1.67l14.84-.5v-3.33c0-7.340-1.56-12.61-4.67-15.84-3.11-3.22-8.17-4.83-15.17-4.83s-11.95,1.14-15.17,3.42c-3.23,2.28-5.34,5.42-6.34,9.42l-13.17-1.5c1.56-7.89,5.28-13.64,11.17-17.26,5.89-3.61,13.89-5.42,24.01-5.42,12.45,0,21.18,2.89,26.18,8.67s7.5,13.84,7.5,24.18v56.02h.01ZM759.38,252.25l-13.84.5c-7.78.22-13.87,1.08-18.26,2.58-4.39,1.5-7.48,3.56-9.25,6.17-1.78,2.61-2.67,5.86-2.67,9.75,0,4.33,1.3,7.81,3.92,10.42,2.61,2.61,6.92,3.920,12.92,3.92,8.11,0,14.67-2,19.67-6s7.5-9.89,7.5-17.67v-9.67h.01Z"/><path d="M832.08,303.6c-2.11,5.45-4.28,10.11-6.5,14.01-2.22,3.89-4.89,6.86-8,8.92-3.11,2.05-7.12,3.08-12,3.08-2.67,0-5.06-.17-7.17-.5s-4.45-.95-7-1.83l2.83-11.67c3,1.11,6.11,1.67,9.34,1.67,3.56,0,6.31-1.03,8.25-3.08,1.94-2.06,3.97-5.98,6.09-11.75l3.5-9.17-36.52-84.03h16.84l27.18,67.69,24.84-67.69h16.01l-37.68,94.37v-.02Z"/></g></svg></div>
+    <span class="crumb">Docs / Payment Gateway / Flutter</span>
+    <span class="badge">SDK 0.1.0</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="On this page">
+    <h4>Integration steps</h4>
+    <ol>
+      <li><a href="#overview"><span class="n"></span>Overview</a></li>
+      <li><a href="#before"><span class="n"></span>Before you start</a></li>
+      <li><a href="#step-1"><span class="n">1</span>Create a session API</a></li>
+      <li><a href="#step-2"><span class="n">2</span>Install the SDK</a></li>
+      <li><a href="#step-3"><span class="n">3</span>Initialise the client</a></li>
+      <li><a href="#step-4"><span class="n">4</span>Open checkout</a></li>
+      <li><a href="#step-5"><span class="n">5</span>Handle the result</a></li>
+      <li><a href="#step-6"><span class="n">6</span>Verify the payment</a></li>
+      <li><a href="#test"><span class="n"></span>Test &amp; go live</a></li>
+      <li><a href="#errors"><span class="n"></span>Errors</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="overview" style="padding-top:0">
+      <h1>Integrate Wio Pay in your Flutter app</h1>
+      <p class="lede">Accept card payments with one call. The Wio Pay SDK opens the Wio Pay Web View, closes it when the payment finishes, and gives your app a confirmed result to show in your own UI.</p>
+
+      <div class="flow" role="list" aria-label="Payment flow">
+        <div class="flow-item" role="listitem"><div class="who">Your app</div><div class="what">Customer taps Pay</div><div class="how">You call <code>openCheckout</code></div></div>
+        <div class="flow-item" role="listitem"><div class="who">Your server</div><div class="what">Issues a session</div><div class="how">API key stays on the server</div></div>
+        <div class="flow-item" role="listitem"><div class="who">Wio Pay</div><div class="what">Customer pays</div><div class="how">In the Wio Pay Web View: in-app on mobile, same tab on web</div></div>
+        <div class="flow-item" role="listitem"><div class="who">Your server</div><div class="what">Verifies, then you show it</div><div class="how">Fulfil only after your server confirms</div></div>
+      </div>
+
+      <div class="note"><span class="note-icon">i</span><div>Works on <b>Android, iOS and web</b>. On mobile the Wio Pay Web View opens inside your app; on web it opens in the same browser tab (no new tab or popup) and returns to your redirect URL. You pass that URL; the SDK takes control back there and gives your app the result.</div></div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You need</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>Wio Pay merchant account</td><td>Your <code>username</code> and <code>apiKey</code> for UAT (test) and, later, production. Get them from the Wio Pay team.</td></tr>
+          <tr><td>Wio Pay gateway URL</td><td>One per environment, provided with your credentials.</td></tr>
+          <tr><td>Flutter</td><td>3.38 or later (Dart 3.10).</td></tr>
+          <tr><td>Platforms</td><td>Android <code>minSdk 21</code>+, iOS 15+, any modern browser.</td></tr>
+          <tr><td>A backend</td><td>Any server that can keep a secret. Examples below use Node.js.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="step-1">
+      <h2><span class="step-no">1</span>Create a session API on your server</h2>
+      <p>Your app never sees your API key. Add one endpoint to your backend that exchanges the key for a short-lived Wio Pay token and returns it to the app.</p>
+
+      <div class="code">
+        <div class="code-head"><span>server.js &nbsp;·&nbsp; Node.js 20+</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="c">// POST /wiopay/session  →  { token, username, expiresAt }</span>
+app.post(<span class="s">'/wiopay/session'</span>, requireSignedInUser, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> r = <span class="k">await</span> fetch(<span class="s">`${process.env.WIOPAY_BASE_URL}/v1/apis/tokens`</span>, {
+    method: <span class="s">'POST'</span>,
+    headers: {
+      <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span>,
+      <span class="s">'X-Username'</span>: process.env.WIOPAY_USERNAME,
+      <span class="s">'X-Trace-Id'</span>: <span class="s">`merchant-${Date.now()}`</span>,
+    },
+    body: JSON.stringify({
+      username: process.env.WIOPAY_USERNAME,
+      apiKey: process.env.WIOPAY_API_KEY,
+    }),
+  });
+  <span class="k">const</span> d = <span class="k">await</span> r.json();
+  <span class="k">if</span> (!r.ok || !d.token) <span class="k">return</span> res.status(<span class="s">502</span>).json({ error: <span class="s">'session_unavailable'</span> });
+
+  res.json({
+    token: d.token,
+    username: process.env.WIOPAY_USERNAME,
+    expiresAt: <span class="k">new</span> Date(Date.now() + <span class="s">300</span> * <span class="s">1000</span>).toISOString(),
+  });
+});</pre>
+      </div>
+
+      <div class="note warn"><span class="note-icon">!</span><div><b>Protect this endpoint</b> with your own customer login. Keep the API key in an environment variable or secret store, and never log it or the token.</div></div>
+    </section>
+
+    <section id="step-2">
+      <h2><span class="step-no">2</span>Install the SDK</h2>
+      <p>Add the package to your app's <code>pubspec.yaml</code>, then run <code>flutter pub get</code>.</p>
+      <div class="code">
+        <div class="code-head"><span>pubspec.yaml</span><button class="copy" type="button">Copy</button></div>
+<pre>dependencies:
+  wio_pay_sdk:
+    git:
+      url: &lt;repository URL from the Wio Pay team&gt;</pre>
+      </div>
+      <p>No other setup is needed: the SDK brings its own Web View.</p>
+    </section>
+
+    <section id="step-3">
+      <h2><span class="step-no">3</span>Initialise the client</h2>
+      <p>Create one <code>WioPayClient</code> when your app starts, pointing at the Wio Pay gateway and at the session API from step 1.</p>
+      <div class="code">
+        <div class="code-head"><span>lib/payments.dart</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="k">import</span> <span class="s">'package:wio_pay_sdk/wio_pay_sdk.dart'</span>;
+
+<span class="k">final</span> wioPay = WioPayClient(
+  config: WioPayConfig(
+    baseUrl: Uri.parse(<span class="s">'https://&lt;wio-pay-gateway&gt;'</span>),
+  ),
+  sessionProvider: MerchantServerSessionProvider(
+    endpoint: Uri.parse(<span class="s">'https://api.yourshop.com/wiopay/session'</span>),
+    headers: {<span class="s">'Authorization'</span>: <span class="s">'Bearer $customerToken'</span>},
+  ),
+);</pre>
+      </div>
+    </section>
+
+    <section id="step-4">
+      <h2><span class="step-no">4</span>Open checkout</h2>
+      <p>Call <code>openCheckout</code> from your Pay button. It creates the payment, shows the Wio Pay Web View, and returns when the payment is confirmed.</p>
+      <div class="code">
+        <div class="code-head"><span>checkout_screen.dart</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="k">Future</span>&lt;<span class="k">void</span>&gt; onPayPressed() <span class="k">async</span> {
+  <span class="k">final</span> id = DateTime.now().millisecondsSinceEpoch;
+
+  <span class="k">final</span> result = <span class="k">await</span> wioPay.openCheckout(
+    context,
+    CreateTransactionRequest(
+      amountMinor: <span class="s">19900</span>,              <span class="c">// AED 199.00, in fils</span>
+      currency: <span class="s">'AED'</span>,
+      orderId: <span class="s">'ORD$id'</span>,              <span class="c">// 1–18 letters/digits</span>
+      appUtr: <span class="s">'WIO$id'</span>,               <span class="c">// your unique reference</span>
+      description: <span class="s">'Order from Your Shop'</span>,
+      <span class="c">// Your return page: Wio Pay pushes the response here and the SDK</span>
+      <span class="c">// takes control back at this point. https, no query or fragment.</span>
+      redirectUrl: Uri.parse(<span class="s">'https://shop.example.com/payment/return'</span>),
+      customer: CustomerDetails(
+        firstName: <span class="s">'John'</span>, lastName: <span class="s">'Doe'</span>,
+        email: <span class="s">'john@example.com'</span>,
+        isdCode: <span class="s">'+971'</span>, mobileNumber: <span class="s">'501234567'</span>,
+        billingAddress: BillingAddress(
+          addressLine1: <span class="s">'505, Emaar Business Park'</span>,
+          addressLine2: <span class="s">'The Greens'</span>,
+          city: <span class="s">'Dubai'</span>, state: <span class="s">'Dubai'</span>,
+          countryCode: <span class="s">'AE'</span>, pinCode: <span class="s">'00000'</span>,
+        ),
+      ),
+    ),
+  );
+
+  handleResult(result); <span class="c">// mobile: steps 5 and 6</span>
+}</pre>
+      </div>
+      <div class="note"><span class="note-icon">i</span><div><b>Provide your redirect URL.</b> Wio Pay pushes the payment response to it (<code>?status=…&amp;transactionUtr=…</code>). Meanwhile the SDK watches for it and takes control back: on mobile it stops the Web View from loading your URL and returns the result; on web, Wio Pay brings the tab back to that page, where <code>handleCheckoutReturn</code> picks it up. On web, use a page of your Flutter app. The SDK then gives your app the result, which you verify on your server (step 6).</div></div>
+      <h3>What the customer sees</h3>
+      <ul class="plain">
+        <li><b>Mobile:</b> a full-screen Wio Pay Web View with your title and a close button.</li>
+        <li><b>Mobile:</b> when the payment finishes, the Web View closes by itself within about 2 seconds and <code>openCheckout</code> returns the result.</li>
+        <li><b>Web:</b> the Wio Pay Web View opens in the same tab. When the customer finishes, Wio Pay sends them back to your page, where you pick up the result as shown below.</li>
+      </ul>
+      <h3>Web: pick up the result when the customer returns</h3>
+      <p>On web, <code>openCheckout</code> leaves your page, so it doesn't return. Call <code>handleCheckoutReturn</code> once when your app starts; it returns the confirmed result after a payment, and <code>null</code> on a normal visit (and always on mobile).</p>
+      <div class="code">
+        <div class="code-head"><span>lib/main.dart</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="k">Future</span>&lt;<span class="k">void</span>&gt; main() <span class="k">async</span> {
+  WidgetsFlutterBinding.ensureInitialized();
+  <span class="k">final</span> returned = <span class="k">await</span> wioPay.handleCheckoutReturn();
+  runApp(MyApp(paymentResult: returned)); <span class="c">// non-null → steps 5 and 6</span>
+}</pre>
+      </div>
+      <p>The SDK remembers which payment the tab left for, confirms it with Wio Pay, and removes Wio Pay's parameters from the address bar. It ignores the <code>status</code> in the return URL, and if the URL names a different transaction it still checks the tab's own payment.</p>
+      <div class="note"><span class="note-icon">i</span><div><b>Required:</b> a full billing address, including <code>addressLine2</code>, and a two-letter country code such as <code>AE</code>.</div></div>
+    </section>
+
+    <section id="step-5">
+      <h2><span class="step-no">5</span>Handle the result</h2>
+      <p><code>openCheckout</code> returns one of four results. Show each one in your own design; the SDK draws no result screen.</p>
+      <div class="code">
+        <div class="code-head"><span>checkout_screen.dart</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="k">void</span> handleResult(WioPayCheckoutResult result) {
+  <span class="k">switch</span> (result) {
+    <span class="k">case</span> WioPayCheckoutSuccess(:<span class="k">final</span> status):
+      showOrderConfirmed(status.amountMinor, result.transactionUtr);
+    <span class="k">case</span> WioPayCheckoutFailure(:<span class="k">final</span> status):
+      <span class="c">// declined, failed, expired, aborted…: no money taken</span>
+      showPaymentFailed(status.responseStatus, status.responseMessage);
+    <span class="k">case</span> WioPayCheckoutCancelled(:<span class="k">final</span> confirmedNotCharged):
+      showMessage(confirmedNotCharged
+          ? <span class="s">'Payment cancelled. You have not been charged.'</span>
+          : <span class="s">'Payment cancelled.'</span>);
+    <span class="k">case</span> WioPayCheckoutPending(:<span class="k">final</span> error):
+      <span class="c">// unknown yet: never say charged / not charged</span>
+      showProcessing(result.transactionUtr, error?.message);
+  }
+}</pre>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Result</th><th>Meaning</th><th>Suggested action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill ok">Success</span></td><td><code>CAPTURED</code>, <code>SETTLED</code> or <code>AUTHORIZED</code></td><td>Confirm the order, clear the cart</td></tr>
+          <tr><td><span class="pill bad">Failure</span></td><td><code>FAILED</code>, <code>DECLINED</code>, <code>CANCELLED</code>, <code>EXPIRED</code>, <code>ABORTED</code> or <code>REFUNDED</code>. The reason is in <code>status.responseMessage</code></td><td>Say no money was taken, show the reason, offer to try again</td></tr>
+          <tr><td><span class="pill neutral">Cancelled</span></td><td>Customer closed the page before Wio Pay reported a final status</td><td>"Payment cancelled." Add "you have not been charged" only when <code>confirmedNotCharged</code> is true; otherwise reconcile on your server</td></tr>
+          <tr><td><span class="pill mid">Pending</span></td><td>Outcome not known yet: still <code>PROCESSING</code> after "back to store", the status couldn't be fetched (<code>error</code>), the 15-minute limit passed, </td><td>"Confirming your payment, please don't pay again." Verify again (step 6) until final</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="step-6">
+      <h2><span class="step-no">6</span>Verify the payment (required)</h2>
+      <p>As soon as the SDK gives you a result, send its references to your server and let the server check the payment with Wio Pay. Do this for <b>every</b> result, and show success or fulfil the order only when your server says it's verified.</p>
+      <div class="note warn"><span class="note-icon">!</span><div><b>Why:</b> the result comes from the customer's device, which can be modified. Your server asks Wio Pay directly and compares the answer with <b>its own</b> order record, so an edited app, URL or response can't mark an order as paid.</div></div>
+
+      <h3>1. Record the order on your server before checkout</h3>
+      <p>Save the order with its <code>appUtr</code>, amount and currency, priced by your server, not taken from the app.</p>
+
+      <h3>2. Ask your server to verify after the SDK returns</h3>
+      <div class="code">
+        <div class="code-head"><span>checkout_screen.dart</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="c">// Send references only. Never send the amount for verification.</span>
+<span class="k">final</span> v = <span class="k">await</span> myApi.verifyPayment(
+  appUtr: result.appUtr,
+  transactionUtr: result.transactionUtr,
+);
+<span class="k">if</span> (v.verified) {
+  showOrderConfirmed();          <span class="c">// and only now clear the cart</span>
+} <span class="k">else</span> {
+  showPaymentNotVerified(v.problems);
+}</pre>
+      </div>
+
+      <h3>3. Your server checks Wio Pay and compares</h3>
+      <div class="code">
+        <div class="code-head"><span>server.js</span><button class="copy" type="button">Copy</button></div>
+<pre><span class="c">// POST /wiopay/verify  { appUtr, transactionUtr }</span>
+app.post(<span class="s">'/wiopay/verify'</span>, requireSignedInUser, <span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> { appUtr, transactionUtr } = req.body;
+  <span class="k">const</span> order = <span class="k">await</span> db.orders.findOne({ appUtr, customerId: req.user.id });
+  <span class="k">if</span> (!order) <span class="k">return</span> res.status(<span class="s">404</span>).json({ error: <span class="s">'order_not_found'</span> });
+
+  <span class="k">const</span> { token } = <span class="k">await</span> getWioPayToken();             <span class="c">// as in step 1</span>
+  <span class="k">const</span> r = <span class="k">await</span> fetch(
+    <span class="s">`${process.env.WIOPAY_BASE_URL}/checkout/apis/v2/transactions?`</span> +
+      <span class="k">new</span> URLSearchParams({ transactionUtr }),
+    { headers: { Authorization: <span class="s">`Bearer ${token}`</span>,
+                 <span class="s">'X-Username'</span>: process.env.WIOPAY_USERNAME,
+                 <span class="s">'X-Trace-Id'</span>: <span class="s">`merchant-${Date.now()}`</span> } },
+  );
+  <span class="k">const</span> s = <span class="k">await</span> r.json();
+
+  <span class="k">const</span> problems = [];
+  <span class="k">if</span> (s.transactionUtr !== transactionUtr)          problems.push(<span class="s">'transaction_mismatch'</span>);
+  <span class="k">if</span> (s.appUtr !== order.appUtr)                     problems.push(<span class="s">'reference_mismatch'</span>);
+  <span class="k">if</span> (String(s.amount) !== String(order.amountMinor)) problems.push(<span class="s">'amount_mismatch'</span>);
+  <span class="k">if</span> (s.currency !== order.currency)                 problems.push(<span class="s">'currency_mismatch'</span>);
+  <span class="k">if</span> (![<span class="s">'CAPTURED'</span>, <span class="s">'SETTLED'</span>].includes(s.responseStatus)) problems.push(<span class="s">'not_paid'</span>);
+
+  <span class="k">const</span> verified = problems.length === <span class="s">0</span>;
+  <span class="k">if</span> (verified) <span class="k">await</span> db.orders.markPaid(order.id, transactionUtr); <span class="c">// once</span>
+  res.json({ verified, status: s.responseStatus, problems });
+});</pre>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Check</th><th>Stops</th></tr></thead>
+        <tbody>
+          <tr><td>Status is <code>CAPTURED</code> or <code>SETTLED</code></td><td>An edited "success" result or return URL</td></tr>
+          <tr><td>Amount and currency match your order</td><td>Paying less than the order total</td></tr>
+          <tr><td><code>appUtr</code> matches your order</td><td>Reusing someone else's paid transaction for this order</td></tr>
+          <tr><td>Order belongs to the signed-in customer</td><td>Verifying another customer's order</td></tr>
+          <tr><td>Mark paid once, keyed by <code>transactionUtr</code></td><td>Fulfilling the same payment twice</td></tr>
+        </tbody>
+      </table></div>
+      <p>For a <span class="pill mid">Pending</span> result, call verify again every few seconds until it's final, or register a webhook URL with the Wio Pay team to be notified.</p>
+    </section>
+
+    <section id="test">
+      <h2>Test and go live</h2>
+      <h3>Test in UAT</h3>
+      <ul class="plain">
+        <li>Use your UAT credentials and gateway URL.</li>
+        <li>Pay with a UAT test card from the Wio Pay team; check that the page closes by itself and your app shows success.</li>
+        <li>Also try: a declined card, closing the page before paying, the browser Back button on web, and an edited return URL (it must not show success).</li>
+      </ul>
+      <h3>Go-live checklist</h3>
+      <ul class="checklist">
+        <li>Production <code>username</code>, <code>apiKey</code> and gateway URL configured on your server</li>
+        <li>Session API protected by your customer login and served over HTTPS</li>
+        <li>Every SDK result verified by your server (step 6); orders fulfilled only when <code>verified</code> is true</li>
+        <li>API key and tokens absent from app code, logs and source control</li>
+        <li>End-to-end payment tested on every platform you ship</li>
+      </ul>
+    </section>
+
+    <section id="errors">
+      <h2>Errors</h2>
+      <p><code>openCheckout</code> throws only when a payment can't start. Once the Web View opens, every outcome arrives as a result from step 5. While the page is open, temporary errors (network, timeout, 5xx) are retried; a permanent one stops the checks and comes back in <code>WioPayCheckoutPending.error</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exception</th><th>When</th><th>What to show</th></tr></thead>
+        <tbody>
+          <tr><td><code>WioPayValidationException</code></td><td>A request field is invalid; nothing was sent</td><td>The message names the field</td></tr>
+          <tr><td><code>WioPaySessionException</code></td><td>Your session API failed or returned bad data</td><td>"Couldn't start payment. Please try again."</td></tr>
+          <tr><td><code>WioPayApiException</code></td><td>Wio Pay rejected the request (e.g. 400 for a missing address)</td><td>The field error, or a generic retry</td></tr>
+          <tr><td><code>WioPayNetworkException</code></td><td>Timeout or no connection</td><td>"Check your connection."</td></tr>
+        </tbody>
+      </table></div>
+      <footer>Wio Pay is Wio Bank's acquiring solution. Need help? Contact your Wio Pay integration manager.</footer>
+    </section>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const pre = btn.closest('.code').querySelector('pre');
+    const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+    const select = () => {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      btn.textContent = 'Press ⌘C';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.innerText).then(done, select);
+    } else {
+      select();
+    }
+  });
+});
+</script>

@@ -1,0 +1,20 @@
+name: wio_pay_sdk
+description: "Flutter SDK for Wio Pay checkout: create a hosted-checkout transaction and check its status. Credentials stay on the merchant's server."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.4
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  webview_flutter: ^4.10.0
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
